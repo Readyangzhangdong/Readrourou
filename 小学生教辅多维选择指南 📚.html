@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小学生教辅选择指南 - 多维度分类</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            display: flex;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            gap: 30px;
+        }
+        
+        /* 左侧目录样式 */
+        .sidebar {
+            flex: 0 0 260px;
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .sidebar h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #ff2e63;
+        }
+        
+        .category-list {
+            list-style: none;
+        }
+        
+        .category-item {
+            margin-bottom: 8px;
+        }
+        
+        .category-item > a {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #333;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        
+        .category-item > a:hover {
+            background-color: #fff5f7;
+            color: #ff2e63;
+        }
+        
+        .category-item.active > a {
+            background-color: #ff2e63;
+            color: white;
+        }
+        
+        .toggle-icon {
+            margin-left: auto;
+            transition: transform 0.3s ease;
+        }
+        
+        .category-item.expanded .toggle-icon {
+            transform: rotate(90deg);
+        }
+        
+        .subcategory {
+            margin-left: 15px;
+            margin-top: 5px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .category-item.expanded .subcategory {
+            max-height: 500px;
+        }
+        
+        .subcategory-item {
+            margin-bottom: 6px;
+        }
+        
+        .subcategory-item a {
+            display: block;
+            padding: 6px 12px;
+            text-decoration: none;
+            color: #666;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .subcategory-item a:hover {
+            background-color: #f9f0f2;
+            color: #ff2e63;
+        }
+        
+        .subcategory-item.active a {
+            background-color: #ff2e63;
+            color: white;
+        }
+        
+        /* 右侧内容区样式 */
+        .content {
+            flex: 1;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            color: #ff2e63;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        /* 书籍卡片样式 */
+        .book-section {
+            margin-bottom: 40px;
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .section-title {
+            font-size: 22px;
+            color: #ff2e63;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #fff5f7;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title::before {
+            content: "";
+            display: inline-block;
+            width: 6px;
+            height: 22px;
+            background-color: #ff2e63;
+            margin-right: 10px;
+            border-radius: 3px;
+        }
+        
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        
+        .book-card {
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #f0f0f0;
+            position: relative;
+        }
+        
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .book-image {
+            width: 100%;
+            height: 200px;
+            background-color: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .book-image::after {
+            content: "教材封面图片";
+            position: absolute;
+        }
+        
+        /* 角标样式 */
+        .corner-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+            z-index: 2;
+        }
+        
+        .badge-basic {
+            background-color: #4CAF50; /* 绿色 */
+        }
+        
+        .badge-improve {
+            background-color: #2196F3; /* 蓝色 */
+        }
+        
+        .badge-sprint {
+            background-color: #FF5722; /* 红色 */
+        }
+        
+        .book-info {
+            padding: 18px;
+        }
+        
+        .book-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .book-desc {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .book-meta {
+            margin-bottom: 15px;
+        }
+        
+        .rating {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .stars {
+            color: #ffc107;
+            margin-right: 8px;
+        }
+        
+        .rating-text {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .recommendation, .suggestion {
+            font-size: 13px;
+            margin-bottom: 6px;
+            color: #555;
+            display: flex;
+        }
+        
+        .meta-label {
+            min-width: 70px;
+            color: #888;
+        }
+        
+        .book-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        
+        .tag {
+            font-size: 12px;
+            padding: 4px 8px;
+            background: #fff5f7;
+            color: #ff2e63;
+            border-radius: 4px;
+        }
+        
+        /* 小红点样式 */
+        .red-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #ff2e63;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        /* 学习路径图样式 */
+        .learning-path {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .path-title {
+            font-size: 22px;
+            color: #ff2e63;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .path-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .path-step {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: #ff2e63;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+        
+        .step-content {
+            flex: 1;
+            background: #fff5f7;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .step-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #ff2e63;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 900px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                position: relative;
+                width: 100%;
+            }
+            
+            .book-grid {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            }
+            
+            .path-step {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .step-number {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .book-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 15px;
+                gap: 20px;
+            }
+            
+            .book-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 左侧目录 -->
+        <div class="sidebar">
+            <h2><span class="red-dot"></span>教辅多维分类指南</h2>
+            <ul class="category-list">
+                <li class="category-item active"><a href="#learning-path">学习路径选择</a></li>
+                <li class="category-item" id="chinese-category">
+                    <a href="#chinese">
+                        语文教辅
+                        <span class="toggle-icon">▶</span>
+                    </a>
+                    <ul class="subcategory">
+                        <li class="subcategory-item"><a href="#chinese-preview">课前预习</a></li>
+                        <li class="subcategory-item"><a href="#chinese-practice">课后巩固</a></li>
+                        <li class="subcategory-item"><a href="#chinese-special">专项提升</a></li>
+                    </ul>
+                </li>
+                <li class="category-item" id="math-category">
+                    <a href="#math">
+                        数学教辅
+                        <span class="toggle-icon">▶</span>
+                    </a>
+                    <ul class="subcategory">
+                        <li class="subcategory-item"><a href="#math-preview">课前预习</a></li>
+                        <li class="subcategory-item"><a href="#math-practice">课后巩固</a></li>
+                        <li class="subcategory-item"><a href="#math-special">专项提升</a></li>
+                    </ul>
+                </li>
+                <li class="category-item" id="english-category">
+                    <a href="#english">
+                        英语教辅
+                        <span class="toggle-icon">▶</span>
+                    </a>
+                    <ul class="subcategory">
+                        <li class="subcategory-item"><a href="#english-preview">课前预习</a></li>
+                        <li class="subcategory-item"><a href="#english-practice">课后巩固</a></li>
+                        <li class="subcategory-item"><a href="#english-special">专项提升</a></li>
+                    </ul>
+                </li>
+                <li class="category-item"><a href="#testing">检测冲刺类</a></li>
+                <li class="category-item"><a href="#holiday">假期学习类</a></li>
+            </ul>
+        </div>
+        
+        <!-- 右侧内容区 -->
+        <div class="content">
+            <div class="header">
+                <h1>小学生教辅多维选择指南 📚</h1>
+                <p>按照科目、使用时间和学习需求三维度分类，精准匹配最适合孩子的教辅！</p>
+            </div>
+            
+            <!-- 学习路径 -->
+            <section id="learning-path" class="learning-path">
+                <h2 class="path-title">学习路径选择指南</h2>
+                <div class="path-container">
+                    <div class="path-step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <div class="step-title">基础巩固型 (85分以下)</div>
+                            <p>核心目标：夯实基础，保证基础题不丢分</p>
+                            <p>推荐组合：教材帮 + 计算小达人/五星默写 + 基础检测卷</p>
+                        </div>
+                    </div>
+                    <div class="path-step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <div class="step-title">能力提升型 (85-95分)</div>
+                            <p>核心目标：巩固基础，提升综合运用能力</p>
+                            <p>推荐组合：实验班 + 木头马阅读/举一反三 + 综合检测卷</p>
+                        </div>
+                    </div>
+                    <div class="path-step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <div class="step-title">拔高冲刺型 (95分以上)</div>
+                            <p>核心目标：挑战难题，拓展思维，培养竞赛能力</p>
+                            <p>推荐组合：五星学霸 + 学而思秘籍/高思导引 + 拔高检测卷</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 语文教辅 -->
+            <section id="chinese" class="book-section">
+                <h2 class="section-title">语文教辅 📖</h2>
+                
+                <div id="chinese-preview">
+                    <h3 class="section-title" style="font-size: 18px; margin-top: 20px;">课前预习</h3>
+                    <div class="book-grid">
+                        <div class="book-card">
+                            <div class="book-image">
+                                <div class="corner-badge badge-basic">基础</div>
+                            </div>
+                            <div class="book-info">
+                                <div class="book-title">教材帮 (语文)</div>
+                                <div class="book-desc">紧扣教材，知识点提炼清晰，适合课前预习，为听课打好基础。</div>
+                                <div class="book-meta">
+                                    <div class="rating">
+                                        <div class="stars">★★★★★</div>
+                                        <div class="rating-text">5.0</div>
+                                    </div>
+                                    <div class="recommendation">
+                                        <span class="meta-label">推荐人群:</span> 所有学生，特别是预习习惯不好的孩子
+                                    </div>
+                                    <div class="suggestion">
+                                        <span class="meta-label">使用建议:</span> 每日课前使用，每次15-20分钟
+                                    </div>
+                                </div>
+                                <div class="book-tags">
+                                    <span class="tag">预习</span>
+                                    <span class="tag">同步</span>
+                                    <span class="tag">基础</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="chinese-practice">
+                    <h3 class="section-title" style="font-size: 18px; margin-top: 30px;">课后巩固</h3>
+                    <div class="book-grid">
+                        <div class="book-card">
+                            <div class="book-image">
+                                <div class="corner-badge badge-basic">基础</div>
+                            </div>
+                            <div class="book-info">
+                                <div class="book-title">学霸笔记 (语文)</div>
+                                <div class="book-desc">可视化的课堂笔记，帮助孩子复习时抓住重点，查漏补缺。</div>
+                                <div class="book-meta">
+                                    <div class="rating">
+                                        <div class="stars">★★★★☆</div>
+                                        <div class="rating-text">4.5</div>
+                                    </div>
+                                    <div class="recommendation">
+                                        <span class="meta-label">推荐人群:</span> 需要梳理知识点的学生
+                                    </div>
+                                    <div class="suggestion">
+                                        <span class="meta-label">使用建议:</span> 每日课后复习，每周总结一次
+                                    </div>
+                                </div>
+                                <div class="book-tags">
+                                    <span class="tag">笔记</span>
+                                    <span class="tag">复习</span>
+                                    <span class="tag">重点</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="chinese-special">
+                    <h3 class="section-title" style="font-size: 18px; margin-top: 30px;">专项提升</h3>
+                    <div class="book-grid">
+                        <div class="book-card">
+                            <div class="book-image">
+                                <div class="corner-badge badge-improve">提升</div>
+                            </div>
+                            <div class="book-info">
+                                <div class="book-title">木头马阅读88篇</div>
+                                <div class="book-desc">针对性强，篇目多，系统提升阅读能力，专为小学生设计的阅读训练。</div>
+                                <div class="book-meta">
+                                    <div class="rating">
+                                        <div class="stars">★★★★★</div>
+                                        <div class="rating-text">5.0</div>
+                                    </div>
+                                    <div class="recommendation">
+                                        <span class="meta-label">推荐人群:</span> 阅读能力中等的学生
+                                    </div>
+                                    <div class="suggestion">
+                                        <span class="meta-label">使用建议:</span> 每周3-4次，每次2篇
+                                    </div>
+                                </div>
+                                <div class="book-tags">
+                                    <span class="tag">阅读</span>
+                                    <span class="tag">训练</span>
+                                    <span class="tag">专项</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="book-card">
+                            <div class="book-image">
+                                <div class="corner-badge badge-sprint">冲刺</div>
+                            </div>
+                            <div class="book-info">
+                                <div class="book-title">阳光同学同步作文</div>
+                                <div class="book-desc">与课本同步，提供写作思路和范文，帮助提升写作能力。</div>
+                                <div class="book-meta">
+                                    <div class="rating">
+                                        <div class="stars">★★★★☆</div>
+                                        <div class="rating-text">4.4</div>
+                                    </div>
+                                    <div class="recommendation">
+                                        <span class="meta-label">推荐人群:</span> 写作基础薄弱的学生
+                                    </div>
+                                    <div class="suggestion">
+                                        <span class="meta-label">使用建议:</span> 每周学习1-2篇范文，模仿练习
+                                    </div>
+                                </div>
+                                <div class="book-tags">
+                                    <span class="tag">作文</span>
+                                    <span class="tag">同步</span>
+                                    <span class="tag">范文</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 数学教辅 -->
+            <section id="math" class="book-section">
+                <h2 class="section-title">数学教辅 ➗</h2>
+                
+                <div id="math-preview">
+                    <h3 class="section-title" style="font-size: 18px; margin-top: 20px;">课前预习</h3>
+                    <div class="book-grid">
+                        <div class="book-card">
+                            <div class="book-image">
+                                <div class="corner-badge badge-basic">基础</div>
+                            </div>
+                            <div class="book-info">
+                                <div class="book-title">教材帮 (数学)</div>
+                                <div class="book-desc">紧扣教材，概念讲解清晰，适合课前预习，理解数学概念。</div>
+                                <div class="book-meta">
+                                    <div class="rating">
+                                        <div class="stars">★★★★★</div>
+                                        <div class="rating-text">5.0</div>
+                                    </div>
+                                    <div class="recommendation">
+                                        <span class="meta-label">推荐人群:</span> 所有学生，特别是数学概念理解困难的孩子
+                                    </div>
+                                    <div class="suggestion">
+                                        <span class="meta-label">使用建议:</span> 每日课前使用，每次15-20分钟
+                                    </div>
+                                </div>
+                                <div class="book-tags">
+                                    <span class="tag">预习</span>
+                                    <span class="tag">概念</span>
+                                    <span class="tag">同步</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="math-practice">
+                    <h3 class="section-title" style="font-size: 18px; margin-top: 30px;">课后巩固</h3>
+                    <div class="book-grid">
+                        <div class="book-card">
+                            <div class="book-image">
+                                <div class="corner-badge badge-improve">提升</div>
+                            </div>
+                            <div class="book-info">
+                                <div class="book-title">五星学霸 (数学)</div>
+                                <div class="book-desc">题目有难度，适合在基础之上进行拔高，锻炼数学思维。</div>
+                                <div class="book-meta">
+                                    <div class="rating">
+                                        <div class="stars">★★★★☆</div>
+                                        <div class="rating-text">4.3</div>
+                                    </div>
+                                    <div class="recommendation">
+                                        <span class="meta-label">推荐人群:</span> 数学基础扎实的学生
+                                    </div>
+                                    <div class="suggestion">
+                                        <span class="meta-label">使用建议:</span> 每周2-3次，每次30分钟
+                                    </div>
+                                </div>
+                                <div class="book-tags">
+                                    <span class="tag">数学</span>
+                                    <span class="tag">拔高</span>
+                                    <span class="tag">难题</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="math-special">
+                    <h3 class="section-title" style="font-size: 18px; margin-top: 30px;">专项提升</h3>
+                    <div class="book-grid">
+                        <div class="book-card">
+                            <div class="book-image">
+                                <div class="corner-badge badge-sprint">冲刺</div>
+                            </div>
+                            <div class="book-info">
+                                <div class="book-title">举一反三</div>
+                                <div class="book-desc">经典的浅奥教材，分A/B/C版，难度阶梯式上升，系统训练思维。</div>
+                                <div class="book-meta">
+                                    <div class="rating">
+                                        <div class="stars">★★★★★</div>
+                                        <div class="rating-text">4.8</div>
+                                    </div>
+                                    <div class="recommendation">
+                                        <span class="meta-label">推荐人群:</span> 学有余力、想挑战数学的学生
+                                    </div>
+                                    <div class="suggestion">
+                                        <span class="meta-label">使用建议:</span> A版每日15分钟，B版每周30分钟
+                                    </div>
+                                </div>
+                                <div class="book-tags">
+                                    <span class="tag">数学</span>
+                                    <span class="tag">思维</span>
+                                    <span class="tag">奥数</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="book-card">
+                            <div class="book-image">
+                                <div class="corner-badge badge-basic">基础</div>
+                            </div>
+                            <div class="book-info">
+                                <div class="book-title">计算小达人</div>
+                                <div class="book-desc">每日一练，保持计算熟练度和准确率，夯实数学基础。</div>
+                                <div class="book-meta">
+                                    <div class="rating">
+                                        <div class="stars">★★★★★</div>
+                                        <div class="rating-text">4.9</div>
+                                    </div>
+                                    <div class="recommendation">
+                                        <span class="meta-label">推荐人群:</span> 所有学生，特别是计算速度慢的
+                                    </div>
+                                    <div class="suggestion">
+                                        <span class="meta-label">使用建议:</span> 每日一页，坚持练习
+                                    </div>
+                                </div>
+                                <div class="book-tags">
+                                    <span class="tag">计算</span>
+                                    <span class="tag">每日</span>
+                                    <span class="tag">基础</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 英语教辅 -->
+            <section id="english" class="book-section">
+                <h2 class="section-title">英语教辅 🔤</h2>
+                
+                <div id="english-preview">
+                    <h3 class="section-title" style="font-size: 18px; margin-top: 20px;">课前预习</h3>
+                    <div class="book-grid">
+                        <div class="book-card">
+                            <div class="book-image">
+                                <div class="corner-badge badge-basic">基础</div>
+                            </div>
+                            <div class="book-info">
+                                <div class="book-title">教材帮 (英语)</div>
+                                <div class="book-desc">紧扣教材，单词和句型讲解清晰，适合课前预习。</div>
+                                <div class="book-meta">
+                                    <div class="rating">
+                                        <div class="stars">★★★★☆</div>
+                                        <div class="rating-text">4.5</div>
+                                    </div>
+                                    <div class="recommendation">
+                                        <span class="meta-label">推荐人群:</span> 所有学生，特别是英语基础薄弱的孩子
+                                    </div>
+                                    <div class="suggestion">
+                                        <span class="meta-label">使用建议:</span> 每日课前使用，每次15分钟
+                                    </div>
+                                </div>
+                                <div class="book-tags">
+                                    <span class="tag">预习</span>
+                                    <span class="tag">单词</span>
+                                    <span class="tag">句型</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="english-practice">
+                    <h3 class="section-title" style="font-size: 18px; margin-top: 30px;">课后巩固</h3>
+                    <div class="book-grid">
+                        <div class="book-card">
+                            <div class="book-image">
+                                <div class="corner-badge badge-basic">基础</div>
+                            </div>
+                            <div class="book-info">
+                                <div class="book-title">学霸笔记 (英语)</div>
+                                <div class="book-desc">可视化的课堂笔记，帮助孩子复习单词和语法点。</div>
+                                <div class="book-meta">
+                                    <div class="rating">
+                                        <div class="stars">★★★★☆</div>
+                                        <div class="rating-text">4.3</div>
+                                    </div>
+                                    <div class="recommendation">
+                                        <span class="meta-label">推荐人群:</span> 需要梳理知识点的学生
+                                    </div>
+                                    <div class="suggestion">
+                                        <span class="meta-label">使用建议:</span> 每日课后复习，每周总结一次
+                                    </div>
+                                </div>
+                                <div class="book-tags">
+                                    <span class="tag">笔记</span>
+                                    <span class="tag">复习</span>
+                                    <span class="tag">语法</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="english-special">
+                    <h3 class="section-title" style="font-size: 18px; margin-top: 30px;">专项提升</h3>
+                    <div class="book-grid">
+                        <div class="book-card">
+                            <div class="book-image">
+                                <div class="corner-badge badge-improve">提升</div>
+                            </div>
+                            <div class="book-info">
+                                <div class="book-title">英语沉读</div>
+                                <div class="book-desc">针对三年级起步的孩子，通过反复听读提升语感和听力水平。</div>
+                                <div class="book-meta">
+                                    <div class="rating">
+                                        <div class="stars">★★★★☆</div>
+                                        <div class="rating-text">4.2</div>
+                                    </div>
+                                    <div class="recommendation">
+                                        <span class="meta-label">推荐人群:</span> 英语初学者
+                                    </div>
+                                    <div class="suggestion">
+                                        <span class="meta-label">使用建议:</span> 每日跟读，每周3-4次
+                                    </div>
+                                </div>
+                                <div class="book-tags">
+                                    <span class="tag">英语</span>
+                                    <span class="tag">听力</span>
+                                    <span class="tag">语感</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 检测冲刺类 -->
+            <section id="testing" class="book-section">
+                <h2 class="section-title">检测冲刺类 📝</h2>
+                <div class="book-grid">
+                    <div class="book-card">
+                        <div class="book-image">
+                            <div class="corner-badge badge-improve">提升</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">实验班大考卷</div>
+                            <div class="book-desc">分A卷（基础）B卷（拔高），体系完整，适合阶段检测。</div>
+                            <div class="book-meta">
+                                <div class="rating">
+                                    <div class="stars">★★★★☆</div>
+                                    <div class="rating-text">4.4</div>
+                                </div>
+                                <div class="recommendation">
+                                    <span class="meta-label">推荐人群:</span> 需要阶段检测的学生
+                                </div>
+                                <div class="suggestion">
+                                    <span class="meta-label">使用建议:</span> 每学完一单元做一次检测
+                                </div>
+                            </div>
+                            <div class="book-tags">
+                                <span class="tag">试卷</span>
+                                <span class="tag">检测</span>
+                                <span class="tag">AB卷</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-image">
+                            <div class="corner-badge badge-sprint">冲刺</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">学霸大试卷</div>
+                            <div class="book-desc">难度较高，适合检验真实水平，查漏补缺。</div>
+                            <div class="book-meta">
+                                <div class="rating">
+                                    <div class="stars">★★★★☆</div>
+                                    <div class="rating-text">4.3</div>
+                                </div>
+                                <div class="recommendation">
+                                    <span class="meta-label">推荐人群:</span> 学有余力的优秀生
+                                </div>
+                                <div class="suggestion">
+                                    <span class="meta-label">使用建议:</span> 期中期末前做2-3套冲刺
+                                </div>
+                            </div>
+                            <div class="book-tags">
+                                <span class="tag">试卷</span>
+                                <span class="tag">拔高</span>
+                                <span class="tag">冲刺</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 假期学习类 -->
+            <section id="holiday" class="book-section">
+                <h2 class="section-title">假期学习类 🏖️</h2>
+                <div class="book-grid">
+                    <div class="book-card">
+                        <div class="book-image">
+                            <div class="corner-badge badge-improve">提升</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">举一反三暑假版</div>
+                            <div class="book-desc">利用长假系统训练数学思维，A版每日15分钟轻松坚持。</div>
+                            <div class="book-meta">
+                                <div class="rating">
+                                    <div class="stars">★★★★☆</div>
+                                    <div class="rating-text">4.5</div>
+                                </div>
+                                <div class="recommendation">
+                                    <span class="meta-label">推荐人群:</span> 假期想提升数学的学生
+                                </div>
+                                <div class="suggestion">
+                                    <span class="meta-label">使用建议:</span> 假期每日15-20分钟
+                                </div>
+                            </div>
+                            <div class="book-tags">
+                                <span class="tag">暑假</span>
+                                <span class="tag">数学</span>
+                                <span class="tag">思维</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-image">
+                            <div class="corner-badge badge-basic">基础</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">暑假预习套装</div>
+                            <div class="book-desc">包含教材帮和学霸默写，提前预习下学期内容，开学更轻松。</div>
+                            <div class="book-meta">
+                                <div class="rating">
+                                    <div class="stars">★★★★★</div>
+                                    <div class="rating-text">4.7</div>
+                                </div>
+                                <div class="recommendation">
+                                    <span class="meta-label">推荐人群:</span> 希望开学领先的学生
+                                </div>
+                                <div class="suggestion">
+                                    <span class="meta-label">使用建议:</span> 假期每日30-40分钟
+                                </div>
+                            </div>
+                            <div class="book-tags">
+                                <span class="tag">预习</span>
+                                <span class="tag">暑假</span>
+                                <span class="tag">开学</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // 科目展开收拢功能
+        document.querySelectorAll('.category-item').forEach(item => {
+            const toggle = item.querySelector('.toggle-icon');
+            if (toggle) {
+                item.querySelector('a').addEventListener('click', function(e) {
+                    if (e.target === toggle || e.target.parentElement === toggle) return;
+                    
+                    e.preventDefault();
+                    item.classList.toggle('expanded');
+                    
+                    // 更新活动目录项
+                    document.querySelectorAll('.category-item').forEach(i => {
+                        if (i !== item) i.classList.remove('active');
+                    });
+                    document.querySelectorAll('.subcategory-item').forEach(i => {
+                        i.classList.remove('active');
+                    });
+                    item.classList.add('active');
+                    
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 20,
+                        behavior: 'smooth'
+                    });
+                });
+            }
+        });
+        
+        // 子分类点击事件
+        document.querySelectorAll('.subcategory-item a').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                window.scrollTo({
+                    top: targetElement.offsetTop - 20,
+                    behavior: 'smooth'
+                });
+                
+                // 更新活动目录项
+                document.querySelectorAll('.category-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                document.querySelectorAll('.subcategory-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                this.parentElement.classList.add('active');
+                
+                // 确保父级科目展开
+                const parentCategory = this.closest('.category-item');
+                if (parentCategory) {
+                    parentCategory.classList.add('expanded');
+                }
+            });
+        });
+        
+        // 滚动时更新活动目录项
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('.book-section, .learning-path');
+            const navLinks = document.querySelectorAll('.category-item > a, .subcategory-item a');
+            
+            let currentSection = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 100;
+                if (window.scrollY >= sectionTop) {
+                    currentSection = '#' + section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                const parentItem = link.parentElement;
+                
+                if (link.getAttribute('href') === currentSection) {
+                    // 移除所有活动状态
+                    document.querySelectorAll('.category-item').forEach(item => {
+                        item.classList.remove('active');
+                    });
+                    document.querySelectorAll('.subcategory-item').forEach(item => {
+                        item.classList.remove('active');
+                    });
+                    
+                    // 设置当前活动项
+                    parentItem.classList.add('active');
+                    
+                    // 如果是子分类，确保父级科目展开
+                    if (parentItem.classList.contains('subcategory-item')) {
+                        const parentCategory = parentItem.closest('.category-item');
+                        if (parentCategory) {
+                            parentCategory.classList.add('expanded');
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
